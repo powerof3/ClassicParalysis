@@ -3,19 +3,6 @@
 
 namespace ClassicParalysis
 {
-	void detail::clear_actor_velocity(RE::Actor* a_actor)
-	{
-		if (!a_actor) {
-			return;
-		}
-
-		if (const auto charController = a_actor->GetCharController()) {
-			charController->SetLinearVelocityImpl(0.0f);
-			charController->initialVelocity = 0.0f;
-			charController->velocityTime = 0.0f;
-		}
-	}
-
 	void detail::freeze(RE::Actor* a_actor)
 	{
 		a_actor->StopCurrentDialogue();
@@ -31,9 +18,9 @@ namespace ClassicParalysis
 		if (const auto charController = a_actor->GetCharController()) {
 			charController->flags.set(RE::CHARACTER_FLAGS::kNotPushable, RE::CHARACTER_FLAGS::kNoCharacterCollisions);
 			charController->flags.reset(RE::CHARACTER_FLAGS::kRecordHits, RE::CHARACTER_FLAGS::kHitFlags, RE::CHARACTER_FLAGS::kHitDamage);
+			charController->SetLinearVelocityImpl(0.0f);
 		}
 
-		clear_actor_velocity(a_actor);
 		a_actor->EnableAI(false);
 		a_actor->StopMoving(1.0f);
 	}
@@ -45,9 +32,9 @@ namespace ClassicParalysis
 		if (const auto charController = a_actor->GetCharController()) {
 			charController->flags.reset(RE::CHARACTER_FLAGS::kNotPushable, RE::CHARACTER_FLAGS::kNoCharacterCollisions);
 			charController->flags.set(RE::CHARACTER_FLAGS::kRecordHits, RE::CHARACTER_FLAGS::kHitFlags, RE::CHARACTER_FLAGS::kHitDamage);
+			charController->SetLinearVelocityImpl(0.0f);
 		}
 
-		clear_actor_velocity(a_actor);
 		a_actor->EnableAI(true);
 	}
 
@@ -146,7 +133,9 @@ namespace ClassicParalysis
 						return func(a_this, a_delta);
 					} else if (!actor->IsAIEnabled()) {
 						if (!actor->IsPlayerRef()) {
-							detail::clear_actor_velocity(actor);
+							if (const auto charController = actor->GetCharController()) {
+								charController->SetLinearVelocityImpl(0.0f);
+							}
 						}
 					}
 				}
