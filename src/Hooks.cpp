@@ -116,10 +116,41 @@ namespace ClassicParalysis
 			static inline constexpr std::size_t            idx = 0x15;
 		};
 
+		struct Update
+		{
+			static void thunk(RE::ParalysisEffect* a_this, float a_delta)
+			{
+				if (detail::is_invalid_effect(a_this)) {
+					return func(a_this, a_delta);
+				}
+
+				const auto target = a_this->target;
+				const auto ref = target ? target->GetTargetStatsObject() : nullptr;
+				const auto actor = ref ? ref->As<RE::Actor>() : nullptr;
+
+				if (actor) {
+					if (detail::do_not_freeze(actor)) {
+						return func(a_this, a_delta);
+					} else if (!actor->IsAIEnabled()) {
+						if (!actor->IsPlayerRef()) {
+							if (const auto charController = actor->GetCharController()) {
+								charController->SetLinearVelocityImpl(0.0f);
+							}
+						}
+					}
+				}
+
+				func(a_this, a_delta);
+			}
+			static inline REL::Relocation<decltype(thunk)> func;
+			static inline constexpr std::size_t            idx = 0x04;
+		};
+
 		void Install()
 		{
 			stl::write_vfunc<RE::ParalysisEffect, Start>();
 			stl::write_vfunc<RE::ParalysisEffect, Finish>();
+			stl::write_vfunc<RE::ParalysisEffect, Update>();
 		}
 	}
 
